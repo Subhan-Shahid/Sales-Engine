@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,6 +9,7 @@ import { User } from '@/types/user';
 
 export default function UsersPage() {
   const { users, addUser, deleteUser } = useAuth();
+  const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -92,22 +94,26 @@ export default function UsersPage() {
           <TableBody>
             {users.map((user) => (
               <TableRow key={user.id}>
-                <TableCell>
-                    <a href={`/admin/users/${user.id}`} className="text-blue-600 hover:underline">
-                      {user.name}
-                    </a>
-                  </TableCell>
+                <TableCell>{user.name}</TableCell>
                 <TableCell>{user.email}</TableCell>
                 <TableCell>{user.role}</TableCell>
                 <TableCell>
-                  <Button 
-                    variant="destructive" 
-                    size="sm"
-                    onClick={() => deleteUser(user.id)}
-                    className="flex items-center gap-1"
-                  >
-                    <Trash2 size={16} /> Delete
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <Button 
+                      size="sm"
+                      onClick={() => navigate(`/admin/users/${user.id}`)}
+                    >
+                      Edit
+                    </Button>
+                    <Button 
+                      variant="destructive" 
+                      size="sm"
+                      onClick={() => deleteUser(user.id)}
+                      className="flex items-center gap-1"
+                    >
+                      <Trash2 size={16} /> Delete
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

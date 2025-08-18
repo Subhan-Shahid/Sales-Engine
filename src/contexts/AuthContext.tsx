@@ -1,19 +1,9 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { supabase } from '@/lib/supabaseClient';
+import type { User } from '@/types/user';
 
 
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  password: string; // plain-text for demo purpose only – in production use hashing & backend validation
-  role: string;
-  status: string;
-  joinDate: string;
-  photoURL?: string;
-  paymentMethod?: string;
-  accountNumber?: string;
-}
+// Using shared User type from '@/types/user'
 
 export interface AuthContextType {
   user: User | null;
@@ -40,7 +30,7 @@ const mockUsers: User[] = [
     status: 'active',
     joinDate: '2024-01-01',
     password: 'subhan',
-    photoURL: 'https://example.com/john-admin.jpg'
+    avatar: 'https://example.com/john-admin.jpg'
   },
   {
     id: '2',
@@ -82,7 +72,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         role: row.role,
         status: row.status,
         joinDate: row.join_date,
-        photoURL: row.photo_url ?? undefined,
+        avatar: row.photo_url ?? undefined,
         paymentMethod: row.payment_method ?? undefined,
         accountNumber: row.account_number ?? undefined,
         password: row.password ?? '',
@@ -141,9 +131,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             role: updated.role,
             status: updated.status,
             join_date: updated.joinDate,
-            photo_url: updated.photoURL ?? null,
+            photo_url: updated.avatar ?? null,
             payment_method: updated.paymentMethod ?? null,
             account_number: updated.accountNumber ?? null,
+            // allow admin to change password via UI
+            password: updated.password ?? null,
           })
           .eq('id', updated.id);
       } catch (e) {
@@ -161,7 +153,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         role: newUser.role,
         status: newUser.status,
         join_date: newUser.joinDate,
-        photo_url: newUser.photoURL ?? null,
+        photo_url: newUser.avatar ?? null,
         payment_method: newUser.paymentMethod ?? null,
         account_number: newUser.accountNumber ?? null,
         password: newUser.password ?? null,
